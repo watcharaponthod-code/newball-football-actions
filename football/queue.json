@@ -1,0 +1,121 @@
+[
+  {
+    "id": "palmeiras-toluca-road-to-psg-2026",
+    "available_from": "2026-12-04",
+    "expires": "2026-12-09",
+    "title": "Palmeiras vs Toluca and the Road to PSG",
+    "question": "Who is on the road to PSG at the Intercontinental Cup?",
+    "summary": "Palmeiras won the Libertadores, and now meet Toluca on December 9. The winner faces Mamelodi Sundowns before a potential final against PSG.",
+    "hashtags": "#FootballNews #Palmeiras #IntercontinentalCup",
+    "tags": [
+      "Palmeiras vs Toluca",
+      "FIFA Intercontinental Cup 2026",
+      "PSG",
+      "Mamelodi Sundowns",
+      "football news"
+    ],
+    "desk": "WORLD CLUB FOOTBALL",
+    "source_label": "FIFA fixtures and Libertadores report",
+    "sources": [
+      "https://www.fifa.com/en/articles/libertadores-final-review",
+      "https://www.fifa.com/en/tournaments/mens/intercontinentalcup/2026/articles/teams-dates-venues-history"
+    ],
+    "beats": [
+      {
+        "label": "PSG ARE WAITING",
+        "panel": [
+          "THE ROAD TO PSG",
+          "INTERCONTINENTAL CUP",
+          "QATAR 2026"
+        ],
+        "voice": "PSG are already in the final. But on the other side of the bracket, three clubs are still in the race. Here's the road to Paris."
+      },
+      {
+        "label": "FIRST UP IN DOHA",
+        "panel": [
+          "PALMEIRAS",
+          "VS TOLUCA",
+          "9 DECEMBER"
+        ],
+        "voice": "First up, Palmeiras against Toluca on the ninth of December. Palmeiras are in after Ramon Sosa scored the only goal of the Libertadores final against Estudiantes."
+      },
+      {
+        "label": "ONE MORE HURDLE",
+        "panel": [
+          "MAMELODI SUNDOWNS",
+          "VS THE DERBY WINNER",
+          "12 DECEMBER"
+        ],
+        "voice": "Win that one, and there's another hurdle. Mamelodi Sundowns are waiting on the twelfth of December in the Challenger Cup. Nobody's skipping that game."
+      },
+      {
+        "label": "THE FINAL",
+        "panel": [
+          "PSG VS CHALLENGER",
+          "16 DECEMBER",
+          "AHMAD BIN ALI STADIUM"
+        ],
+        "voice": "Clear both games, and PSG are next. The final is on the sixteenth in Qatar. That's the bracket. Now the question is who gets through it."
+      }
+    ]
+  },
+  {
+    "id": "champions-league-matchday-six-2026",
+    "available_from": "2026-12-04",
+    "expires": "2026-12-08",
+    "title": "Barcelona vs Man City and Arsenal vs Real Madrid on Champions League Matchday 6",
+    "question": "Which Champions League fixtures are on Matchday 6?",
+    "summary": "UEFA lists Barcelona against Manchester City on December 8 and Arsenal against Real Madrid on December 9.",
+    "hashtags": "#FootballNews #ChampionsLeague #MatchPreview",
+    "tags": [
+      "Champions League Matchday 6",
+      "Barcelona Man City",
+      "Arsenal Real Madrid",
+      "UEFA Champions League",
+      "football fixtures"
+    ],
+    "desk": "EUROPEAN CLUB FOOTBALL",
+    "source_label": "UEFA official league-phase fixture list",
+    "sources": [
+      "https://www.uefa.com/uefachampionsleague/news/02a8-2174c9e9019d-f909a77bd77a-1000--2026-27-champions-league-all-the-league-phase-fixtures/"
+    ],
+    "beats": [
+      {
+        "label": "TWO NIGHTS, TWO BIG GAMES",
+        "panel": [
+          "MATCHDAY SIX",
+          "8 AND 9 DECEMBER",
+          "CHAMPIONS LEAGUE"
+        ],
+        "voice": "Barcelona against City. Arsenal against Madrid. Two nights, two big games. And UEFA has them on different days, so here's the order to watch them."
+      },
+      {
+        "label": "TUESDAY NIGHT",
+        "panel": [
+          "BARCELONA",
+          "VS MAN CITY",
+          "8 DECEMBER"
+        ],
+        "voice": "Tuesday the eighth opens with Barcelona hosting Manchester City. That's the one if you want to see who can control the game once the pressure hits."
+      },
+      {
+        "label": "WEDNESDAY NIGHT",
+        "panel": [
+          "ARSENAL",
+          "VS REAL MADRID",
+          "9 DECEMBER"
+        ],
+        "voice": "Then on Wednesday the ninth, Arsenal host Real Madrid. The matchup I'm watching is which side makes the most of its first clean chance."
+      },
+      {
+        "label": "PUT THEM IN THE DIARY",
+        "panel": [
+          "BARCELONA \u00b7 CITY",
+          "ARSENAL \u00b7 MADRID",
+          "TUESDAY \u00b7 WEDNESDAY"
+        ],
+        "voice": "So here's the diary. Barcelona and City on Tuesday. Arsenal and Madrid on Wednesday. Two very different games in one Champions League matchday."
+      }
+    ]
+  }
+]
