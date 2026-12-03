@@ -1,7 +1,8 @@
 name: Newball football news
+run-name: "Newball Football / ${{ github.event_name == 'schedule' && 'Scheduled' || 'Manual' }}"
 on:
   schedule:
-    - cron: '11,41 * * * *'
+    - cron: '26,56 * * * *'
   workflow_dispatch:
     inputs:
       mode:
