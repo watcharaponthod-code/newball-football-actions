@@ -6,6 +6,8 @@ import re
 import subprocess
 import sys
 import uuid
+
+from fixtures import candidates
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode, urlsplit
@@ -15,7 +17,7 @@ CHANNEL = 'UCrR_SfvAqhr940W0udsyeDg'
 VIDEO_API = 'https://gateway.maton.ai/youtube/'
 TOPIC_MARKER = 'Newball Football: '
 THAI_ZONE = dt.timezone(dt.timedelta(hours=7))
-DAILY_LIMIT = 6
+DAILY_LIMIT = 15
 MUSIC_URL = 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/News%20Theme.mp3'
 MUSIC_SHA256 = '671e9432ce2361a0074a5c97a9d2e19e495f8ff29e6cbad2afe35e2a7d6057e4'
 MUSIC = ('Music: News Theme by Kevin MacLeod (Incompetech). '
@@ -133,8 +135,14 @@ def published_shorts(playlist, today):
 
 def load_story(day, used):
     stories = json.loads((ROOT / 'queue.json').read_text(encoding='utf-8'))
-    return next((story for story in stories if story['id'] not in used
-                 and dt.date.fromisoformat(story['available_from']) <= day < dt.date.fromisoformat(story['expires'])), None)
+    approved = next((story for story in stories if story['id'] not in used
+                     and dt.date.fromisoformat(story['available_from']) <= day < dt.date.fromisoformat(story['expires'])), None)
+    if approved:
+        return approved
+    manual_previews = {key for story in stories for key in story.get('match_ids', [])}
+    new = candidates(dt.datetime.now(dt.timezone.utc), used, manual_previews)
+    print(f'Available fixture and result stories: {len(new)}', flush=True)
+    return new[0] if new else None
 
 
 def ff(directory, *args):
@@ -248,11 +256,20 @@ def main():
     used, count = published_shorts(playlist, today)
     quota = next((v for k, v in headers.items() if k.lower() == 'ratelimit'), '')
     remaining = re.search(r'"maton-daily"[^,]*;r=(\d+)', quota)
-    story = load_story(today, used)
-    ready = story is not None and count < DAILY_LIMIT and bool(remaining and int(remaining[1]) >= 110)
+    capacity = count < DAILY_LIMIT and bool(remaining and int(remaining[1]) >= 110)
+    snapshot = Path('newball-selected-story.json')
+    if mode == 'publish' and snapshot.is_file():
+        story = json.loads(snapshot.read_text(encoding='utf-8'))
+        if story['id'] in used:
+            story = None
+    else:
+        story = load_story(today, used) if capacity or mode == 'preview' else None
+    ready = story is not None and capacity
     if mode == 'check':
         with Path(os.environ['GITHUB_OUTPUT']).open('a', encoding='utf-8') as file:
             file.write(f"ready={'true' if ready else 'false'}\n")
+        if ready:
+            snapshot.write_text(json.dumps(story), encoding='utf-8')
         print('News story is ready' if ready else 'No eligible news story or free upload allowance')
         return
     if story is None or (mode == 'publish' and not ready):
