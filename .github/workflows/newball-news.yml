@@ -10,17 +10,18 @@ on:
         options: [preview, publish]
         default: preview
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: newball-football-publish
   cancel-in-progress: false
 jobs:
   news:
-    if: (github.event_name == 'workflow_dispatch' && inputs.mode == 'preview') || vars.NEWBALL_AUTO == 'true'
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.mode == 'preview') || vars.NEWBALL_AUTO == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
       NEW_USE_MODE: ${{ github.event_name == 'schedule' && 'publish' || inputs.mode }}
+      NEWBALL_LEDGER_TOKEN: ${{ github.token }}
       MATON_API_KEY: ${{ secrets.MATON_API_KEY }}
       MATON_NEWBALL_CONNECTION: ${{ secrets.MATON_NEWBALL_CONNECTION }}
     steps:

@@ -8,6 +8,7 @@ import sys
 import uuid
 
 from fixtures import candidates
+import ledger
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode, urlsplit
@@ -106,10 +107,11 @@ def upload(final, topic, title, assets):
     if result.get('snippet', {}).get('channelId') != CHANNEL or not re.fullmatch(r'[\w-]{11}', result.get('id', '')):
         raise RuntimeError('Upload result did not verify Newball and video ID')
     print('Uploaded https://youtube.com/shorts/' + result['id'], flush=True)
+    return result['id']
 
 
 def published_shorts(playlist, today):
-    used, today_count = {}, 0
+    records = {}
     token = None
     while True:
         query = {'part': 'snippet,contentDetails', 'playlistId': playlist, 'maxResults': 50}
@@ -118,19 +120,14 @@ def published_shorts(playlist, today):
         page = youtube('youtube/v3/playlistItems', query)
         for record in page['items']:
             lines = record['snippet'].get('description', '').splitlines()
-            if not lines or not lines[-1].startswith(TOPIC_MARKER):
-                continue
-            published = record['contentDetails'].get('videoPublishedAt')
-            topic_id = lines[-1].removeprefix(TOPIC_MARKER).strip()
-            date = dt.datetime.fromisoformat(published) if published else dt.datetime.min.replace(tzinfo=dt.timezone.utc)
-            if topic_id not in used or date > used[topic_id]:
-                used[topic_id] = date
-            if published and date.astimezone(THAI_ZONE).date() == today:
-                today_count += 1
+            details = record['contentDetails']
+            if lines and lines[-1].startswith(TOPIC_MARKER) and details.get('videoPublishedAt'):
+                topic = lines[-1].removeprefix(TOPIC_MARKER).strip()
+                date = dt.datetime.fromisoformat(details['videoPublishedAt'].replace('Z', '+00:00'))
+                records[details['videoId']] = topic, date
         token = page.get('nextPageToken')
         if not token:
-            return used, today_count
-
+            return ledger.combine(ledger.load()[1], records, today, THAI_ZONE)
 
 
 def load_story(day, used):
@@ -284,7 +281,11 @@ def main():
         final = make_short(story, directory, assets)
     if mode == 'publish':
         verified_uploads_playlist()
-        upload(final, story, story['title'], assets)
+        if not ledger.update(story['id']):
+            print('Story already has a publication receipt or reservation', flush=True)
+            return
+        video = upload(final, story, story['title'], assets)
+        ledger.update(story['id'], video)
 
 
 
