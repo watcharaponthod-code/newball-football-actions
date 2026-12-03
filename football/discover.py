@@ -1,6 +1,8 @@
 """Collect recent source links for the Newball editorial queue."""
 import concurrent.futures
 import datetime as dt
+from email.utils import parsedate_to_datetime
+from xml.etree import ElementTree
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -13,7 +15,6 @@ SOURCES = (
     ('https://www.uefa.com/uefachampionsleague/news/', r'/news/[a-f0-9]{4}-'),
     ('https://www.uefa.com/womenschampionsleague/news/', r'/news/[a-f0-9]{4}-'),
     ('https://www.uefa.com/news-media/', r'/news/[a-f0-9]{4}-'),
-    ('https://inside.fifa.com/organisation/news', r'/news/[^/]+'),
     ('https://www.premierleague.com/en/news', r'/news/\d+'),
     ('https://www.chelseafc.com/en/news', r'/news/article/[^/]+'),
     ('https://www.liverpoolfc.com/news', r'/news/[^/]+'),
@@ -80,12 +81,45 @@ def article(url):
         return None
 
 
+RX_FEEDS = (
+    ('https://feeds.bbci.co.uk/sport/football/rss.xml', {'www.bbc.co.uk', 'www.bbc.com'}),
+    ('https://www.espn.com/espn/rss/soccer/news', {'www.espn.com'}),
+    ('https://www.theguardian.com/football/rss', {'www.theguardian.com'}),
+)
+
+
+def feed_stories(feed):
+    url, hosts = feed
+    now = dt.datetime.now(dt.timezone.utc)
+    try:
+        items = ElementTree.fromstring(fetch(url)).findall('./channel/item')
+    except (OSError, ValueError, ElementTree.ParseError):
+        return []
+    result = []
+    for item in items[:20]:
+        link = urlsplit(item.findtext('link', ''))
+        title = ' '.join(item.findtext('title', '').split())
+        if link.scheme != 'https' or link.netloc not in hosts or not title:
+            continue
+        try:
+            date = parsedate_to_datetime(item.findtext('pubDate', ''))
+        except (TypeError, ValueError):
+            continue
+        if date.tzinfo is not None and now - dt.timedelta(days=3) <= date <= now:
+            result.append({'title': title[:180], 'published': date.isoformat(),
+                           'url': link._replace(query='', fragment='').geturl()})
+    return result
+
+
 def main():
     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
         urls = dict.fromkeys(url for links in executor.map(listing, SOURCES) for url in links)
-        newest = sorted((row for row in executor.map(article, urls) if row), key=lambda row: row['published'], reverse=True)
+        official = [row for row in executor.map(article, urls) if row]
+        editorial = [row for feed in executor.map(feed_stories, RX_FEEDS) for row in feed]
+    unique = {row['url']: row for row in (*editorial, *official)}
+    newest = sorted(unique.values(), key=lambda row: dt.datetime.fromisoformat(row['published']), reverse=True)
     Path('newball-source-candidates.json').write_text(json.dumps(newest[:20], indent=2) + '\n', encoding='utf-8')
-    print(f'Found {len(newest)} dated official source links for editorial review')
+    print(f'Found {len(newest)} dated source links for editorial review')
 
 
 if __name__ == '__main__':
