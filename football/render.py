@@ -109,8 +109,12 @@ def draw_panel(path, story, beat, number):
     bold = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
     regular = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 
-    def text(label, x, y, size, *, color='#f6faf8', font=bold):
-        draw.text((x, y), label, font=ImageFont.truetype(font, size), fill=color)
+    def text(label, x, y, size, *, color='#f6faf8', font=bold, width=810):
+        face = ImageFont.truetype(font, size)
+        while draw.textlength(label, font=face) > width and size > 26:
+            size -= 2
+            face = ImageFont.truetype(font, size)
+        draw.text((x, y), label, font=face, fill=color)
 
     draw.rectangle((0, 0, 1080, 20), fill='#50f5a6')
     text('NEWBALL', 88, 153, 67)
@@ -124,7 +128,7 @@ def draw_panel(path, story, beat, number):
     draw.rectangle((789, 670, 908, 930), outline='#2b5955', width=4)
     draw.rounded_rectangle((154, 644, 884, 958), radius=22, fill='#0a2429')
     for row, line in enumerate(beat['panel']):
-        text(line, 199, 680 + row * 88, 53 if row == 0 else 47)
+        text(line, 199, 680 + row * 88, 53 if row == 0 else 47, width=635)
     draw.rectangle((90, 1200, 915, 1205), fill='#244650')
     draw.rectangle((90, 1200, 90 + 825 * (number + 1) / len(story['beats']), 1205), fill='#50f5a6')
     text(story['source_label'], 90, 1275, 34, color='#8aabaa', font=regular)
