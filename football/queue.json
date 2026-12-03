@@ -28,7 +28,11 @@
           "INTERCONTINENTAL CUP",
           "QATAR 2026"
         ],
-        "voice": "PSG are already in the final. But on the other side of the bracket, three clubs are still in the race. Here's the route to the final."
+        "voice": "PSG are already in the final. But on the other side of the bracket, three clubs are still in the race. Here's the route to the final.",
+        "shots": [
+          "fans",
+          "night-game"
+        ]
       },
       {
         "label": "FIRST UP IN DOHA",
@@ -37,7 +41,11 @@
           "VS TOLUCA",
           "9 DECEMBER"
         ],
-        "voice": "First up, Palmeiras against Toluca on the ninth of December. Palmeiras are in after Ramon Sosa scored the only goal of the Libertadores final against Estudiantes."
+        "voice": "First up, Palmeiras against Toluca on the ninth of December. Palmeiras are in after Ramon Sosa scored the only goal of the Libertadores final against Estudiantes.",
+        "shots": [
+          "training",
+          "running-match"
+        ]
       },
       {
         "label": "ONE MORE HURDLE",
@@ -46,7 +54,11 @@
           "VS THE DERBY WINNER",
           "12 DECEMBER"
         ],
-        "voice": "Win that one, and there's another hurdle. Mamelodi Sundowns are waiting on the twelfth of December in the Challenger Cup. Nobody's skipping that game."
+        "voice": "Win that one, and there's another hurdle. Mamelodi Sundowns are waiting on the twelfth of December in the Challenger Cup. Nobody's skipping that game.",
+        "shots": [
+          "team-lineup",
+          "dribble"
+        ]
       },
       {
         "label": "THE FINAL",
@@ -55,7 +67,11 @@
           "16 DECEMBER",
           "AHMAD BIN ALI STADIUM"
         ],
-        "voice": "Clear both games, and PSG are next. The final is on the sixteenth in Qatar. That's the bracket. Now the question is who gets through it."
+        "voice": "Clear both games, and PSG are next. The final is on the sixteenth in Qatar. That's the bracket. Now the question is who gets through it.",
+        "shots": [
+          "goal-ball",
+          "stadium"
+        ]
       }
     ]
   },
@@ -89,7 +105,11 @@
           "SATURDAY 5 DECEMBER",
           "12:30 UK TIME"
         ],
-        "voice": "Chelsea against Liverpool, and it's the early game. If you were counting on a three o'clock start, move that reminder forward."
+        "voice": "Chelsea against Liverpool, and it's the early game. If you were counting on a three o'clock start, move that reminder forward.",
+        "shots": [
+          "fans",
+          "night-game"
+        ]
       },
       {
         "label": "THE MATCH IS IN LONDON",
@@ -98,7 +118,11 @@
           "CHELSEA HOST LIVERPOOL",
           "PREMIER LEAGUE"
         ],
-        "voice": "Stamford Bridge is the venue on Saturday. Both clubs list kick-off at half past twelve, UK time. That's half past seven in the evening in Thailand."
+        "voice": "Stamford Bridge is the venue on Saturday. Both clubs list kick-off at half past twelve, UK time. That's half past seven in the evening in Thailand.",
+        "shots": [
+          "training",
+          "running-match"
+        ]
       },
       {
         "label": "WHAT I'LL WATCH",
@@ -107,7 +131,11 @@
           "FIRST CLEAN PASS",
           "FIRST REAL CHANCE"
         ],
-        "voice": "Here's the bit I'm watching. Once the press comes, who plays through it first? A clean pass out of trouble can change the whole picture."
+        "voice": "Here's the bit I'm watching. Once the press comes, who plays through it first? A clean pass out of trouble can change the whole picture.",
+        "shots": [
+          "team-lineup",
+          "dribble"
+        ]
       },
       {
         "label": "SATURDAY 5 DECEMBER",
@@ -116,7 +144,11 @@
           "12:30 GMT",
           "19:30 THAILAND"
         ],
-        "voice": "So keep the early time in mind. Chelsea and Liverpool, Saturday at the Bridge. And watch the first time either side gets out from under pressure."
+        "voice": "So keep the early time in mind. Chelsea and Liverpool, Saturday at the Bridge. And watch the first time either side gets out from under pressure.",
+        "shots": [
+          "goal-ball",
+          "stadium"
+        ]
       }
     ]
   },
@@ -148,7 +180,11 @@
           "8 AND 9 DECEMBER",
           "CHAMPIONS LEAGUE"
         ],
-        "voice": "Barcelona against City. Arsenal against Madrid. Two nights, two big games. And UEFA has them on different days, so here's the order to watch them."
+        "voice": "Barcelona against City. Arsenal against Madrid. Two nights, two big games. And UEFA has them on different days, so here's the order to watch them.",
+        "shots": [
+          "fans",
+          "night-game"
+        ]
       },
       {
         "label": "TUESDAY NIGHT",
@@ -157,7 +193,11 @@
           "VS MAN CITY",
           "8 DECEMBER"
         ],
-        "voice": "On Tuesday the eighth, Barcelona host Manchester City. That's the one if you want to see who can control the game once the pressure hits."
+        "voice": "On Tuesday the eighth, Barcelona host Manchester City. That's the one if you want to see who can control the game once the pressure hits.",
+        "shots": [
+          "training",
+          "running-match"
+        ]
       },
       {
         "label": "WEDNESDAY NIGHT",
@@ -166,7 +206,11 @@
           "VS REAL MADRID",
           "9 DECEMBER"
         ],
-        "voice": "Then on Wednesday the ninth, Arsenal host Real Madrid. The matchup I'm watching is which side makes the most of its first clean chance."
+        "voice": "Then on Wednesday the ninth, Arsenal host Real Madrid. The matchup I'm watching is which side makes the most of its first clean chance.",
+        "shots": [
+          "team-lineup",
+          "dribble"
+        ]
       },
       {
         "label": "PUT THEM IN THE DIARY",
@@ -175,7 +219,11 @@
           "ARSENAL \u00b7 MADRID",
           "TUESDAY \u00b7 WEDNESDAY"
         ],
-        "voice": "So here's the diary. Barcelona and City on Tuesday. Arsenal and Madrid on Wednesday. Two very different games in one Champions League matchday."
+        "voice": "So here's the diary. Barcelona and City on Tuesday. Arsenal and Madrid on Wednesday. Two very different games in one Champions League matchday.",
+        "shots": [
+          "goal-ball",
+          "stadium"
+        ]
       }
     ]
   }

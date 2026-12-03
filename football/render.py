@@ -4,6 +4,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import uuid
 from pathlib import Path
 from urllib.error import HTTPError
@@ -35,6 +36,38 @@ def request(url, *, data=None, headers=None, limit=4_000_000, timeout=45, respon
         raise RuntimeError(f'{urlsplit(url).hostname} returned HTTP {error.code}') from None
 
 
+class Media:
+    def __init__(self, directory):
+        self.process = subprocess.Popen([sys.executable, str(ROOT / 'media_mcp.py'), str(directory)],
+                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding='utf-8',
+                                        env={'SYSTEMROOT': os.environ['SYSTEMROOT']} if 'SYSTEMROOT' in os.environ else {})
+        self.number = 0
+
+    def __enter__(self):
+        self.call('initialize', {'protocolVersion': '2025-11-25', 'capabilities': {},
+                                 'clientInfo': {'name': 'vdstudio-render', 'version': '1'}})
+        self.process.stdin.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
+        self.process.stdin.flush()
+        return self
+
+    def __exit__(self, *_exception):
+        self.process.stdin.close()
+        self.process.wait(timeout=10)
+
+    def call(self, method, params):
+        self.number += 1
+        self.process.stdin.write(json.dumps({'jsonrpc': '2.0', 'id': self.number, 'method': method, 'params': params}) + '\n')
+        self.process.stdin.flush()
+        response = json.loads(self.process.stdout.readline())
+        if response['id'] != self.number or response['result'].get('isError'):
+            raise RuntimeError(f'MCP request failed: {method}, {params.get("name", "")}, {params.get("arguments", {})}')
+        return response['result']
+
+    def tool(self, name, arguments=None):
+        result = self.call('tools/call', {'name': name, 'arguments': arguments or {}})
+        return json.loads(result['content'][0]['text'])
+
+
 def youtube(route, query, data=None, content_type=None, response_headers=None):
     headers = {'Authorization': 'Bearer ' + os.environ['MATON_API_KEY'],
                'Maton-Connection': os.environ['MATON_NEWBALL_CONNECTION']}
@@ -56,7 +89,9 @@ def upload(final, topic, title, assets):
     hashtags = topic.get('hashtags', '#Shorts #FootballNews')
     tags = topic.get('tags') or [topic['question'], *(word[1:] for word in hashtags.split() if word.startswith('#'))]
     description = '\n'.join([topic.get('summary', title), '', 'Sources and footage credits',
-                             *topic['sources'], *credits, MUSIC, '', hashtags, TOPIC_MARKER + topic['id']])
+                             *topic['sources'], '', 'Illustrative football footage from these licensed stock clips:',
+                             *credits, 'Pexels License: https://www.pexels.com/license/', MUSIC, '', hashtags,
+                             TOPIC_MARKER + topic['id']])
     metadata = {'snippet': {'title': title, 'description': description, 'defaultLanguage': 'en',
                             'defaultAudioLanguage': 'en', 'categoryId': '17', 'tags': tags},
                 'status': {'privacyStatus': 'public', 'selfDeclaredMadeForKids': False}}
@@ -107,37 +142,28 @@ def ff(directory, *args):
                    cwd=directory, timeout=150, check=True)
 
 
-def draw_panel(path, story, beat, number):
+def draw_overlay(path, story, beat):
     from PIL import Image, ImageDraw, ImageFont
 
-    image = Image.new('RGB', (1080, 1920), '#071923')
+    image = Image.new('RGBA', (1080, 1920))
     draw = ImageDraw.Draw(image)
     bold = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
-    regular = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 
-    def text(label, x, y, size, *, color='#f6faf8', font=bold, width=810):
-        face = ImageFont.truetype(font, size)
-        while draw.textlength(label, font=face) > width and size > 26:
+    def text(label, x, y, size, color='#f5fff7', width=840):
+        font = ImageFont.truetype(bold, size)
+        while size > 24 and draw.textlength(label, font=font) > width:
             size -= 2
-            face = ImageFont.truetype(font, size)
-        draw.text((x, y), label, font=face, fill=color)
+            font = ImageFont.truetype(bold, size)
+        draw.text((x, y), label, font=font, fill=color)
 
-    draw.rectangle((0, 0, 1080, 20), fill='#50f5a6')
-    text('NEWBALL', 88, 153, 67)
-    text(story['desk'], 90, 260, 34, color='#83a1a0')
-    text(beat['label'], 88, 388, 58, color='#50f5a6')
-    draw.rounded_rectangle((88, 500, 950, 1120), radius=36, fill='#102f37')
-    draw.rounded_rectangle((130, 550, 908, 1050), radius=16, outline='#2b5955', width=4)
-    draw.line((520, 550, 520, 1050), fill='#2b5955', width=4)
-    draw.ellipse((447, 727, 593, 873), outline='#2b5955', width=4)
-    draw.rectangle((130, 670, 249, 930), outline='#2b5955', width=4)
-    draw.rectangle((789, 670, 908, 930), outline='#2b5955', width=4)
-    draw.rounded_rectangle((154, 644, 884, 958), radius=22, fill='#0a2429')
-    for row, line in enumerate(beat['panel']):
-        text(line, 199, 680 + row * 88, 53 if row == 0 else 47, width=635)
-    draw.rectangle((90, 1200, 915, 1205), fill='#244650')
-    draw.rectangle((90, 1200, 90 + 825 * (number + 1) / len(story['beats']), 1205), fill='#50f5a6')
-    text(story['source_label'], 90, 1275, 34, color='#8aabaa', font=regular)
+    draw.rounded_rectangle((75, 150, 946, 470), radius=32, fill=(6, 22, 31, 224))
+    draw.rectangle((98, 177, 144, 185), fill='#50f5a6')
+    text('NEWBALL', 158, 162, 32, color='#50f5a6')
+    text(beat['label'], 100, 225, 52)
+    for i, line in enumerate(beat['panel']):
+        text(line, 102, 300 + i * 47, 38 if i == 0 else 32)
+    draw.rounded_rectangle((83, 515, 495, 565), radius=13, fill=(6, 22, 31, 221))
+    text('ILLUSTRATIVE FOOTBALL FOOTAGE', 103, 527, 21, color='#d5e7df')
     image.save(path)
 
 
@@ -155,7 +181,7 @@ def subtitles(path, narration, length):
     path.write_text(head, encoding='utf-8')
 
 
-def make_short(story, directory):
+def make_short(story, directory, assets):
     import soundfile
     from kokoro_onnx import Kokoro
 
@@ -171,12 +197,25 @@ def make_short(story, directory):
         duration = len(samples) / rate
         durations.append(duration + 0.18)
         soundfile.write(directory / f'voice{i}.wav', samples, rate, subtype='PCM_16')
-        draw_panel(directory / f'panel{i}.png', story, beat, i)
+        draw_overlay(directory / f'panel{i}.png', story, beat)
         subtitles(directory / f'sub{i}.ass', caption, duration)
-        ff(directory, '-loop', '1', '-framerate', '30', '-i', f'panel{i}.png', '-i', f'voice{i}.wav',
-           '-vf', f'ass=sub{i}.ass', '-af', 'loudnorm=I=-17:TP=-1.5:LRA=11,apad',
-           '-t', f'{duration+0.18:.3f}', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21',
-           '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-ar', '48000', '-ac', '2', f'part{i}.mp4')
+        first, second = (assets[key]['path'] for key in beat['shots'])
+        length = duration + 0.18
+        cut = length * (0.44 if i % 2 == 0 else 0.55)
+        frame = ('scale=1080:1920:force_original_aspect_ratio=increase:force_divisible_by=2,'
+                 'crop=1080:1920,setsar=1,fps=30')
+        composition = (f'[0:v]{frame},trim=duration={cut:.4f},setpts=PTS-STARTPTS[a];'
+                       f'[1:v]{frame},trim=duration={length-cut:.4f},setpts=PTS-STARTPTS[b];'
+                       '[a][b]concat=n=2:v=1:a=0[footage];'
+                       f'[footage][2:v]overlay=shortest=1,ass=sub{i}.ass[v]')
+        ff(directory, '-threads', '2', '-stream_loop', '-1', '-i', first, '-threads', '2',
+           '-stream_loop', '-1', '-i', second, '-loop', '1', '-framerate', '30', '-i',
+           f'panel{i}.png', '-i', f'voice{i}.wav', '-filter_complex_threads', '2',
+           '-filter_complex', composition, '-map', '[v]', '-map', '3:a',
+           '-af', 'loudnorm=I=-17:TP=-1.5:LRA=11,apad', '-t', f'{length:.3f}',
+           '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-pix_fmt', 'yuv420p',
+           '-c:a', 'aac', '-ar', '48000', '-ac', '2', f'part{i}.mp4')
+        print(f"Cut {i * 2 + 1}–{i * 2 + 2}: {' + '.join(beat['shots'])}", flush=True)
     total = sum(durations)
     if not 25 <= total < 59.5:
         raise RuntimeError(f'Unexpected Shorts running time {total:.2f}s')
@@ -193,7 +232,7 @@ def make_short(story, directory):
        '-stream_loop', '-1', '-i', 'news-theme.mp3', '-filter_complex', mix,
        '-map', '0:v:0', '-map', '[mixed]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k',
        '-movflags', '+faststart', 'final.mp4')
-    print(f'Verified 1080x1920, {total:.2f}s with narrator and News Theme', flush=True)
+    print(f'Verified 1080x1920, {total:.2f}s with {len(assets)} football source clips, narrator and News Theme', flush=True)
     return directory / 'final.mp4'
 
 
@@ -220,10 +259,16 @@ def main():
         raise SystemExit('No eligible news story to render')
     directory = Path('newball-output').resolve()
     directory.mkdir(exist_ok=True)
-    final = make_short(story, directory)
+    shot_ids = [shot for beat in story['beats'] for shot in beat.get('shots', [])]
+    if any(len(beat.get('shots', [])) != 2 for beat in story['beats']) or len(set(shot_ids)) != len(shot_ids):
+        raise RuntimeError('Each beat needs two distinct reviewed football clips')
+    with Media(directory) as media:
+        assets = {key: media.tool('download_footage', {'asset_id': key}) for key in shot_ids}
+        final = make_short(story, directory, assets)
     if mode == 'publish':
         verified_uploads_playlist()
-        upload(final, story, story['title'], {})
+        upload(final, story, story['title'], assets)
+
 
 
 if __name__ == '__main__':
