@@ -88,12 +88,12 @@ def verified_uploads_playlist(response_headers=None):
 
 
 def upload(final, topic, title, assets):
-    credits = dict.fromkeys(f"{asset['credit']} — {asset['source']}" for asset in assets.values())
+    credits = dict.fromkeys(f"{asset['credit']} — {asset['source']} — Rights: {asset['rights_url']}" for asset in assets.values())
     hashtags = topic.get('hashtags', '#Shorts #FootballNews')
     tags = topic.get('tags') or [topic['question'], *(word[1:] for word in hashtags.split() if word.startswith('#'))]
     description = '\n'.join([topic.get('summary', title), '', 'Sources and footage credits',
-                             *topic['sources'], '', 'Illustrative football footage from these licensed stock clips:',
-                             *credits, 'Pexels License: https://www.pexels.com/license/', MUSIC, '', hashtags,
+                             *topic['sources'], '', 'Licensed match highlights:',
+                             *credits, MUSIC, '', hashtags,
                              TOPIC_MARKER + topic['id']])
     metadata = {'snippet': {'title': title, 'description': description, 'defaultLanguage': 'en',
                             'defaultAudioLanguage': 'en', 'categoryId': '17', 'tags': tags},
@@ -130,16 +130,39 @@ def published_shorts(playlist, today):
             return ledger.combine(ledger.load()[1], records, today, THAI_ZONE)
 
 
-def load_story(day, used):
+def bind_highlights(story, catalog):
+    match = story.get('match_key') or story['id']
+    rows = [asset for asset in catalog if asset.get('kind') == 'match_highlight'
+            and asset.get('match_key') == match and urlsplit(asset.get('rights_url', '')).scheme == 'https'
+            and re.fullmatch(r'[a-f\d]{64}', asset.get('sha256', ''))]
+    ordered = list(dict.fromkeys(asset['id'] for asset in rows))
+    beats = story['beats']
+    if len(ordered) < 2 * len(beats):
+        return None
+    return {**story, 'footage_kind': 'match_highlight',
+            'beats': [{**beat, 'shots': ordered[i * 2:i * 2 + 2]} for i, beat in enumerate(beats)]}
+
+
+def load_story(day, used, require_highlights):
     stories = json.loads((ROOT / 'queue.json').read_text(encoding='utf-8'))
-    approved = next((story for story in stories if story['id'] not in used
-                     and dt.date.fromisoformat(story['available_from']) <= day < dt.date.fromisoformat(story['expires'])), None)
-    if approved:
-        return approved
+    catalog = json.loads((ROOT / 'footage.json').read_text(encoding='utf-8')) if require_highlights else []
+    if require_highlights and not any(asset.get('kind') == 'match_highlight' for asset in catalog):
+        return None
+    approved = (story for story in stories if story['id'] not in used
+                and dt.date.fromisoformat(story['available_from']) <= day < dt.date.fromisoformat(story['expires']))
+    for story in approved:
+        selected = bind_highlights(story, catalog) if require_highlights else story
+        if selected:
+            return selected
     manual_previews = {key for story in stories for key in story.get('match_ids', [])}
     new = candidates(dt.datetime.now(dt.timezone.utc), used, manual_previews)
-    print(f'Available fixture and result stories: {len(new)}', flush=True)
-    return new[0] if new else None
+    for story in new:
+        if require_highlights and story['id'].endswith('-preview'):
+            continue
+        selected = bind_highlights(story, catalog) if require_highlights else story
+        if selected:
+            return selected
+    return None
 
 
 def ff(directory, *args):
@@ -168,7 +191,8 @@ def draw_overlay(path, story, beat):
     for i, line in enumerate(beat['panel']):
         text(line, 102, 300 + i * 47, 38 if i == 0 else 32)
     draw.rounded_rectangle((83, 515, 495, 565), radius=13, fill=(6, 22, 31, 221))
-    text('ILLUSTRATIVE FOOTBALL FOOTAGE', 103, 527, 21, color='#d5e7df')
+    label = 'MATCH HIGHLIGHTS' if story.get('footage_kind') == 'match_highlight' else 'ILLUSTRATIVE FOOTBALL FOOTAGE'
+    text(label, 103, 527, 21, color='#d5e7df')
     image.save(path)
 
 
@@ -260,14 +284,21 @@ def main():
         if story['id'] in used:
             story = None
     else:
-        story = load_story(today, used) if capacity or mode == 'preview' else None
+        story = load_story(today, used, require_highlights=mode != 'preview') if capacity or mode == 'preview' else None
+    if mode != 'preview' and story and story.get('footage_kind') != 'match_highlight':
+        story = None
     ready = story is not None and capacity
     if mode == 'check':
         with Path(os.environ['GITHUB_OUTPUT']).open('a', encoding='utf-8') as file:
             file.write(f"ready={'true' if ready else 'false'}\n")
         if ready:
             snapshot.write_text(json.dumps(story), encoding='utf-8')
-        print('News story is ready' if ready else 'No eligible news story or free upload allowance')
+        if ready:
+            print('A news story with licensed match highlights is ready', flush=True)
+        elif capacity:
+            print('Waiting for licensed highlights of the match; no upload', flush=True)
+        else:
+            print('Daily upload limit or free Maton allowance reached', flush=True)
         return
     if story is None or (mode == 'publish' and not ready):
         raise SystemExit('No eligible news story to render')

@@ -5,3 +5,9 @@ English football news Shorts with licensed football B-roll and original match gr
 The discovery workflow collects recent links from leagues, clubs, and football news feeds for review. It does not publish source headlines or add unreviewed stories to the broadcast queue.
 
 Each beat selects two distinct clips from football/footage.json. The renderer downloads those clips through the footage MCP, labels the shots as illustrative, and credits each source.
+
+Publishing requires match-specific highlights approved for editing and YouTube redistribution.
+Add each cleared MP4 to the footage catalogue with kind=match_highlight, the exact match_key,
+its public source and rights URLs, and the SHA-256 of the downloaded file. Match keys default to
+the story ID. Each edit needs two distinct approved footage entries per beat. When coverage is
+unavailable the scheduled job succeeds after checking readiness and skips upload.
