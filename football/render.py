@@ -1,11 +1,13 @@
 import datetime as dt
+import hashlib
 import json
 import os
 import re
 import subprocess
 import uuid
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.error import HTTPError
+from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 CHANNEL = 'UCrR_SfvAqhr940W0udsyeDg'
@@ -13,7 +15,11 @@ VIDEO_API = 'https://gateway.maton.ai/youtube/'
 TOPIC_MARKER = 'Newball Football: '
 THAI_ZONE = dt.timezone(dt.timedelta(hours=7))
 DAILY_LIMIT = 6
-MUSIC = 'Original graphics and synthetic English narration.'
+MUSIC_URL = 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/News%20Theme.mp3'
+MUSIC_SHA256 = '671e9432ce2361a0074a5c97a9d2e19e495f8ff29e6cbad2afe35e2a7d6057e4'
+MUSIC = ('Music: News Theme by Kevin MacLeod (Incompetech). '
+         'https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100544\n'
+         'CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ — looped, faded and mixed under narration.')
 ROOT = Path(__file__).resolve().parent
 
 def request(url, *, data=None, headers=None, limit=4_000_000, timeout=45, response_headers=None):
@@ -175,8 +181,19 @@ def make_short(story, directory):
     if not 25 <= total < 59.5:
         raise RuntimeError(f'Unexpected Shorts running time {total:.2f}s')
     (directory / 'parts.txt').write_text(''.join(f"file 'part{i}.mp4'\n" for i in range(len(durations))))
-    ff(directory, '-f', 'concat', '-safe', '1', '-i', 'parts.txt', '-c', 'copy', '-movflags', '+faststart', 'final.mp4')
-    print(f'Verified 1080x1920, {total:.2f}s with narrator', flush=True)
+    track = request(MUSIC_URL, headers={'User-Agent': 'NewballFootballNews/1.0'}, limit=1_000_000, timeout=20)
+    if hashlib.sha256(track).hexdigest() != MUSIC_SHA256:
+        raise RuntimeError('News music failed its file integrity check')
+    (directory / 'news-theme.mp3').write_bytes(track)
+    fade_start = total - 1.2
+    mix = ('[1:a]volume=-23dB,afade=t=in:d=0.20,'
+           f'afade=t=out:st={fade_start:.2f}:d=1.2[theme];'
+           '[0:a][theme]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.94[mixed]')
+    ff(directory, '-f', 'concat', '-safe', '1', '-i', 'parts.txt',
+       '-stream_loop', '-1', '-i', 'news-theme.mp3', '-filter_complex', mix,
+       '-map', '0:v:0', '-map', '[mixed]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k',
+       '-movflags', '+faststart', 'final.mp4')
+    print(f'Verified 1080x1920, {total:.2f}s with narrator and News Theme', flush=True)
     return directory / 'final.mp4'
 
 
