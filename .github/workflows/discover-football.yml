@@ -1,0 +1,21 @@
+name: Find fresh football stories
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '12 0,6,12,18 * * *'
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 football/discover.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: newball-source-candidates
+          path: newball-source-candidates.json
+          retention-days: 3

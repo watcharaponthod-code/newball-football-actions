@@ -60,6 +60,67 @@
     ]
   },
   {
+    "id": "chelsea-liverpool-early-kickoff-dec-2026",
+    "available_from": "2026-12-04",
+    "expires": "2026-12-05",
+    "title": "Chelsea vs Liverpool Has an Early Kickoff This Saturday",
+    "question": "When is Chelsea vs Liverpool?",
+    "summary": "Chelsea host Liverpool at Stamford Bridge on December 5 at 12:30 GMT.",
+    "hashtags": "#FootballNews #PremierLeague #ChelseaLiverpool",
+    "tags": [
+      "Chelsea vs Liverpool",
+      "Premier League",
+      "Chelsea Liverpool kickoff",
+      "Stamford Bridge",
+      "football fixtures"
+    ],
+    "desk": "PREMIER LEAGUE",
+    "source_label": "Official club and Premier League fixtures",
+    "sources": [
+      "https://www.chelseafc.com/en/news/article/four-chelsea-december-fixtures-moved-for-tv",
+      "https://www.liverpoolfc.com/news/three-premier-league-fixture-changes-confirmed-for-liverpool-in-december",
+      "https://www.premierleague.com/en/news/4675097"
+    ],
+    "beats": [
+      {
+        "label": "MARK THE EARLY KICKOFF",
+        "panel": [
+          "CHELSEA VS LIVERPOOL",
+          "SATURDAY 5 DECEMBER",
+          "12:30 UK TIME"
+        ],
+        "voice": "Chelsea against Liverpool, and it's the early game. If you were counting on a three o'clock start, move that reminder forward."
+      },
+      {
+        "label": "THE MATCH IS IN LONDON",
+        "panel": [
+          "STAMFORD BRIDGE",
+          "CHELSEA HOST LIVERPOOL",
+          "PREMIER LEAGUE"
+        ],
+        "voice": "Stamford Bridge is the venue on Saturday. Both clubs list kick-off at half past twelve, UK time. That's half past seven in the evening in Thailand."
+      },
+      {
+        "label": "WHAT I'LL WATCH",
+        "panel": [
+          "FIRST PRESS",
+          "FIRST CLEAN PASS",
+          "FIRST REAL CHANCE"
+        ],
+        "voice": "Here's the bit I'm watching. Once the press comes, who plays through it first? A clean pass out of trouble can change the whole picture."
+      },
+      {
+        "label": "SATURDAY 5 DECEMBER",
+        "panel": [
+          "CHELSEA VS LIVERPOOL",
+          "12:30 GMT",
+          "19:30 THAILAND"
+        ],
+        "voice": "So keep the early time in mind. Chelsea and Liverpool, Saturday at the Bridge. And watch the first time either side gets out from under pressure."
+      }
+    ]
+  },
+  {
     "id": "champions-league-matchday-six-2026",
     "available_from": "2026-12-04",
     "expires": "2026-12-08",
